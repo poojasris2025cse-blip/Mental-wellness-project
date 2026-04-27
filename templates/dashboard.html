@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MindCare Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#eef2ff,#fdf2f8);
+}
+
+/* NAVBAR */
+.navbar{
+background:white;
+padding:15px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.logo{
+font-size:24px;
+font-weight:700;
+color:#7c3aed;
+}
+
+.nav-links a{
+margin-left:30px;
+text-decoration:none;
+color:#374151;
+font-weight:500;
+}
+
+.nav-links a:hover{
+color:#7c3aed;
+}
+
+/* CONTENT */
+.container{
+display:flex;
+justify-content:center;
+margin-top:60px;
+}
+
+.card{
+background:white;
+padding:40px;
+border-radius:25px;
+width:500px;
+box-shadow:0 15px 40px rgba(0,0,0,0.08);
+}
+
+.title{
+text-align:center;
+font-size:28px;
+margin-bottom:20px;
+}
+
+.emoji-container{
+display:flex;
+justify-content:center;
+gap:15px;
+font-size:35px;
+}
+
+.emoji{
+cursor:pointer;
+transition:0.25s;
+}
+
+.emoji:hover{
+transform:scale(1.2);
+}
+
+.emoji.selected{
+transform:scale(1.35);
+background:linear-gradient(135deg,#ede9fe,#f5d0fe);
+padding:8px 12px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(124,58,237,0.25);
+}
+
+.stress-value{
+text-align:center;
+margin-top:10px;
+color:#7c3aed;
+}
+
+.submit-btn{
+margin-top:25px;
+width:100%;
+padding:14px;
+border:none;
+background:#7c3aed;
+color:white;
+border-radius:25px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<div class="logo">MindCare</div>
+
+<div class="nav-links">
+<a href="/dashboard">Dashboard</a>
+<a href="/history">History</a>
+<a href="/insights">Insights</a>
+<a href="/weekly">Weekly Report</a>
+<a href="/logout">Logout</a>
+</div>
+</div>
+
+<div class="container">
+<div class="card">
+
+<div class="title">Daily Wellness</div>
+
+<form action="/submit_data" method="POST" onsubmit="return calc()">
+
+<div class="emoji-container">
+<span class="emoji" onclick="setMood(5,this)">😃</span>
+<span class="emoji" onclick="setMood(4,this)">🙂</span>
+<span class="emoji" onclick="setMood(3,this)">😐</span>
+<span class="emoji" onclick="setMood(2,this)">😔</span>
+<span class="emoji" onclick="setMood(1,this)">😢</span>
+</div>
+<div id="moodText" style="text-align:center;margin-top:10px;color:#7c3aed;font-weight:500">
+No mood selected
+</div>
+<input type="hidden" name="mood" id="moodInput">
+
+<h3>Stress</h3>
+<input type="range" min="0" max="100" id="stress" name="stress">
+<div class="stress-value" id="stressVal">50%</div>
+
+<h3>Sleep Hours</h3>
+
+<select name="sleep" id="sleepSelect">
+<option value="3">Below 4 hours</option>
+<option value="4">4 hours</option>
+<option value="5">5 hours</option>
+<option value="6">6 hours</option>
+<option value="7">7 hours</option>
+<option value="8">8 hours</option>
+<option value="9">9 hours</option>
+<option value="10">Above 9 hours</option>
+</select>
+
+<div id="sleepStatus" style="margin-top:8px;color:#7c3aed;font-weight:500"></div>
+
+<button class="submit-btn">Calculate</button>
+
+</form>
+
+<div id="result" style="text-align:center;margin-top:15px"></div>
+
+</div>
+</div>
+
+<script>
+function setMood(val,el){
+document.getElementById("moodInput").value=val;
+
+document.querySelectorAll(".emoji").forEach(e=>e.classList.remove("selected"));
+el.classList.add("selected");
+
+let moodLabel=["Very Sad 😢","Sad 😔","Neutral 😐","Happy 🙂","Very Happy 😊"];
+document.getElementById("moodText").innerText="Selected Mood: "+moodLabel[val-1];
+}
+
+document.getElementById("stress").oninput=function(){
+document.getElementById("stressVal").innerText=this.value+"%";
+}
+
+function calc(){
+
+let mood=parseInt(document.getElementById("moodInput").value);
+let stress=parseInt(document.getElementById("stress").value);
+let sleep=parseInt(document.getElementById("sleepSelect").value);
+
+if(!mood){
+alert("Please select mood");
+return false;
+}
+
+let score = (mood*20) + (sleep*8) + (100-stress);
+
+let advice="";
+
+if(score>160) advice="🌸 Excellent mental wellness";
+else if(score>130) advice="🙂 Good condition";
+else if(score>100) advice="⚠ Moderate wellness";
+else advice="🚨 Low wellness";
+
+document.getElementById("result").innerHTML=
+"Wellness Score: "+score+"<br>"+advice;
+
+setTimeout(()=>{
+document.querySelector("form").submit();
+},1500);
+
+return false;
+}
+document.getElementById("sleepSelect").onchange=function(){
+
+let val=this.value;
+let status="";
+
+if(val<=4) status="⚠ Poor Sleep";
+else if(val<=6) status="🙂 Moderate Sleep";
+else if(val<=8) status="🌸 Good Sleep";
+else status="😴 Oversleep";
+
+document.getElementById("sleepStatus").innerText=status;
+
+}
+</script>
+
+</body>
+</html>

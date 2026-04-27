@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Wellness History</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#eef2ff,#fdf2f8);
+padding:40px;
+}
+
+.title{
+font-size:32px;
+margin-bottom:30px;
+font-weight:600;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+margin-bottom:30px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:20px;
+}
+
+.entry{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.06);
+transition:0.25s;
+}
+
+.entry:hover{
+transform:translateY(-5px);
+}
+
+.date{
+font-size:12px;
+color:#888;
+margin-bottom:10px;
+}
+
+.mood{
+font-size:28px;
+}
+
+.bar{
+height:8px;
+background:#eee;
+border-radius:10px;
+margin-top:5px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+background:linear-gradient(90deg,#7c3aed,#a855f7);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="title">Last 7 Days Wellness</div>
+
+<div class="card">
+<h3>Wellness Trend</h3>
+<canvas id="historyChart"></canvas>
+</div>
+
+<script>
+let stress = [{% for d in data %} {{ d.stress }}, {% endfor %}];
+
+let sleep = [{% for d in data %}
+{% if d.sleep == 'below4' %} 3,
+{% elif d.sleep == 'above9' %} 10,
+{% else %} {{ d.sleep }},
+{% endif %}
+{% endfor %}];
+
+let mood = [{% for d in data %} {{ d.mood }}, {% endfor %}];
+
+new Chart(document.getElementById("historyChart"),{
+type:'line',
+data:{
+labels:stress.map((_,i)=>"Day "+(i+1)),
+datasets:[
+{label:'Stress',data:stress,tension:0.4},
+{label:'Sleep',data:sleep,tension:0.4},
+{label:'Mood',data:mood,tension:0.4}
+]
+}
+});
+</script>
+
+<div class="grid">
+
+{% for d in data %}
+
+<div class="entry">
+
+<div class="date">
+{% if d.date %}
+{{ d.date.strftime("%d %b %Y — %I:%M %p") }}
+{% else %}
+Old Entry
+{% endif %}
+</div>
+
+<div class="mood">
+{% if d.mood == 5 %} 😃
+{% elif d.mood == 4 %} 🙂
+{% elif d.mood == 3 %} 😐
+{% elif d.mood == 2 %} 😔
+{% else %} 😢
+{% endif %}
+</div>
+
+<div style="margin-top:10px">
+Stress Level
+<div class="bar">
+<div class="fill" style="width:{{ d.stress }}%"></div>
+</div>
+</div>
+
+<div style="margin-top:10px">
+Sleep:
+{% if d.sleep == 'below4' %}
+⚠ Poor Sleep
+{% elif d.sleep == 'above9' %}
+😴 Oversleep
+{% else %}
+✔ {{ d.sleep }} hrs
+{% endif %}
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</body>
+</html>

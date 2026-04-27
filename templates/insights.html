@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Wellness Insights</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#eef2ff,#fdf2f8);
+padding:40px;
+}
+
+.title{
+font-size:32px;
+margin-bottom:30px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+gap:30px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.summary{
+display:flex;
+gap:20px;
+margin-bottom:30px;
+}
+
+.summary-box{
+flex:1;
+background:white;
+padding:20px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">Wellness Insights</div>
+
+<div class="summary">
+<div class="summary-box">
+<h3>Avg Stress</h3>
+<p id="avgStress"></p>
+</div>
+
+<div class="summary-box">
+<h3>Avg Sleep</h3>
+<p id="avgSleep"></p>
+</div>
+
+<div class="summary-box">
+<h3>Entries</h3>
+<p>{{ data|length }}</p>
+</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<canvas id="scoreChart"></canvas>
+</div>
+<div class="card">
+<canvas id="stressChart"></canvas>
+</div>
+
+<div class="card">
+<canvas id="sleepChart"></canvas>
+</div>
+
+<div class="card">
+<canvas id="moodChart"></canvas>
+</div>
+<div class="card" style="grid-column: span 2;">
+    <h3>🧠 Smart Recommendation</h3>
+    <p style="font-size:16px; margin-top:10px;">
+        {{ advice }}
+    </p>
+</div>
+
+
+<script>
+let scores = [{% for d in data %} {{ d.score if d.score else 0 }}, {% endfor %}];
+
+new Chart(document.getElementById("scoreChart"),{
+type:'line',
+data:{
+labels:scores.map((_,i)=>"Day "+(i+1)),
+datasets:[{
+label:'Wellness Score',
+data:scores,
+tension:0.4,
+fill:true
+}]
+}
+});
+let stress = [{% for d in data %} {{ d.stress }}, {% endfor %}];
+let sleep = [{% for d in data %}
+{% if d.sleep == 'below4' %} 3,
+{% elif d.sleep == 'above9' %} 10,
+{% else %} {{ d.sleep }},
+{% endif %}
+{% endfor %}];
+
+let mood = [{% for d in data %} {{ d.mood }}, {% endfor %}];
+
+document.getElementById("avgStress").innerText =
+(stress.reduce((a,b)=>a+b,0)/stress.length).toFixed(1);
+
+document.getElementById("avgSleep").innerText =
+(sleep.reduce((a,b)=>a+b,0)/sleep.length).toFixed(1);
+
+new Chart(document.getElementById("stressChart"),{
+type:'line',
+data:{labels:stress.map((_,i)=>i+1),
+datasets:[{label:'Stress Trend',data:stress,tension:0.4,fill:true}]}
+});
+
+new Chart(document.getElementById("sleepChart"),{
+type:'bar',
+data:{labels:sleep.map((_,i)=>i+1),
+datasets:[{label:'Sleep Hours',data:sleep}]}
+});
+
+new Chart(document.getElementById("moodChart"),{
+type:'pie',
+data:{
+labels:['Very Sad','Sad','Neutral','Happy','Very Happy'],
+datasets:[{
+data:[
+mood.filter(m=>m==1).length,
+mood.filter(m=>m==2).length,
+mood.filter(m=>m==3).length,
+mood.filter(m=>m==4).length,
+mood.filter(m=>m==5).length
+]
+}]
+}
+});
+let avgStress = stress.reduce((a,b)=>a+b,0)/stress.length;
+let avgSleep = sleep.reduce((a,b)=>a+b,0)/sleep.length;
+let avgMood = mood.reduce((a,b)=>a+b,0)/mood.length;
+
+let advice = "";
+
+if(avgStress > 70){
+advice += "⚠ Your stress levels are consistently high. Try meditation, breathing exercises or short breaks.<br>";
+}
+
+if(avgSleep < 5){
+advice += "😴 You are not getting enough sleep. Maintain a proper sleep routine.<br>";
+}
+
+if(avgMood < 3){
+advice += "💙 Your mood trend indicates emotional strain. Consider talking to friends or journaling.<br>";
+}
+
+if(avgStress < 40 && avgMood >=4){
+advice += "🌸 Great job! Your mental wellness trend is positive. Keep maintaining your routine.<br>";
+}
+
+if(advice === ""){
+advice = "✨ Your wellness pattern looks stable. Continue maintaining balance.";
+}
+
+document.getElementById("adviceText").innerHTML = advice;
+</script>
+
+</body>
+</html>
